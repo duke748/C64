@@ -15,3 +15,28 @@ Build an interactive architecture explorer for [repo(s)] as a single self-contai
 4. Testing: load the page in a headless browser, click through every view, screenshot each and fix any rendering or layout issues.
 
 5. Packaging: a README explaining how to regenerate the HTML from the repos with one command, and a CI job that regenerates it on merge to main.
+
+
+Analyse the MCP god object in [repo/path] and build an interactive decomposition explorer as a single self-contained HTML file. Do not change production code; this is analysis only.
+
+1. Inventory: for every tool, resource and prompt registered, record its name, handler, input schema, and everything it touches: API/DB clients, config and env vars, auth/permission scopes, caches, global or shared mutable state, helper modules. Include file/line references. Output as JSON.
+
+2. Coupling analysis:
+   - Tool × dependency matrix (which tools share which clients, state and config)
+   - Tool × tool coupling score based on shared state and helpers
+   - Git history co-change analysis: which tools tend to change in the same commits
+   - Auth scope grouping: which tools need which permissions
+
+3. Proposed split: cluster the tools into candidate MCP servers using domain cohesion, shared dependencies, auth scopes and co-change. For each candidate give: tools, dependencies, scopes, estimated size, and every cross-boundary dependency that would need a shared library, a call between servers, or a refactor. Give 2–3 alternative splits with trade-offs.
+
+4. Visualisation (Cytoscape.js or D3, inlined):
+   - Current-state view: the god object with tools as nodes and edges to shared dependencies; shared mutable state highlighted
+   - Heatmaps of the coupling matrices
+   - Proposed-state view: tools grouped into candidate servers, cross-boundary edges in red
+   - Before/after toggle, with a switcher between the alternative splits
+   - Drag a tool to another server and live-recalculate the cut edges, coupling score and server sizes
+   - Side panel per tool and per server, with code links
+
+5. Migration plan view: step-by-step strangler sequence (extract server, keep the god object as a facade/proxy so clients don't break, move tools across, retire the facade). Step through it showing the architecture at each stage, the risks, and the tests required.
+
+6. Verification: run the existing tests and exercise each tool where possible to confirm the dependency map. Flag anything found only at runtime, then test the HTML in a headless browser and screenshot every view.
