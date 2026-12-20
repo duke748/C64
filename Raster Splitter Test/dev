@@ -1,0 +1,17 @@
+Build an interactive architecture explorer for [repo(s)] as a single self-contained HTML file.
+
+1. Extraction: write a script that statically analyses the repos (imports, service calls, HTTP clients and routes, DB/queue clients, IaC, env config) and outputs an architecture model as JSON: components, interfaces, dependencies, data stores and flows. Every element must reference its source file and line.
+
+2. Visualisation: render the JSON with Cytoscape.js or D3 (inlined, no external network calls):
+   - C4 drill-down: context → containers → components; click a node to zoom a level deeper
+   - Side panel per node: purpose, interfaces, dependencies, owning repo, code references, link to its Confluence page
+   - Flow mode: pick a request flow (e.g. ingestion, query, auth) and animate it step by step across the components, with the matching code location per step
+   - Data lineage view: highlight where a chosen data entity is created, stored, transformed and exposed
+   - Overlays: trust boundaries, PII flows, external dependencies, tech-debt hotspots (colour by severity)
+   - Search, filter by layer or repo, export to PNG/SVG
+
+3. Verification: cross-check the extracted model against the Confluence docs from earlier sessions and against runtime behaviour (run the app and tests where possible, and trace calls if feasible). List any discrepancies in a "Model confidence" panel.
+
+4. Testing: load the page in a headless browser, click through every view, screenshot each and fix any rendering or layout issues.
+
+5. Packaging: a README explaining how to regenerate the HTML from the repos with one command, and a CI job that regenerates it on merge to main.
